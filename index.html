@@ -1,0 +1,162 @@
+<!doctype html>
+
+<html lang="en">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Fresh.4YU – Seller nav bar</title>
+
+<style>
+  :root {
+    --green: #1F6F4A;
+    --green-soft: #E3F1E8;
+    --ink: #1A1D1B;
+    --muted: #5B635E;
+    --line: #E2E5E1;
+    --page: #F6F7F4;
+    --bar: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  
+  /* App shell (demo) */
+  .app { max-width: 480px; min-height: 100%; margin: 0 auto; position: relative; padding: 16px 20px 120px; }
+
+  /* Top bar with settings gear (top right in the sketch) */
+  .topbar { display: flex; justify-content: space-between; align-items: center; }
+  .topbar h1 { margin: 0; font-size: 22px; }
+  .gear { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; }
+  .gear svg { width: 26px; height: 26px; }
+
+
+  /* Bottom navigation */
+  .nav {
+    position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    height: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bar);
+    border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+  }
+
+  .tab {
+    border: 0; background: transparent; color: var(--muted);
+    height: 68px; padding: 8px 0 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-size: 12px; position: relative;
+  }
+
+  .tab svg { width: 26px; height: 26px; }
+
+  .tab[aria-current="page"] { color: var(--green); font-weight: 600; }
+
+  .tab:focus-visible, .gear:focus-visible { outline: 3px solid var(--green); outline-offset: -3px; border-radius: 12px; }
+
+
+  /* Raised centre tab (Products) with the bump from the sketch */
+  .center { overflow: visible; }
+
+  .center::before {            /* the bump that rises out of the bar */
+    content: ""; position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    width: 76px; height: 76px; border-radius: 50%;
+    background: var(--bar); border-top: 1px solid var(--line);
+  }
+
+  .center .puck {
+    position: relative; margin-top: -30px;
+    width: 56px; height: 56px; border-radius: 16px;
+    background: var(--green); color: #FFFFFF;
+    display: grid; place-items: center;
+    box-shadow: 0 6px 14px rgba(31, 111, 74, .35);
+  }
+
+  .center .puck svg { width: 28px; height: 28px; stroke: #FFFFFF; }
+
+  .center .plus {              /* the small + above the box in the sketch */
+    position: absolute; top: -4px; right: -6px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #FFFFFF; color: var(--green);
+    display: grid; place-items: center; border: 1.5px solid var(--green);
+  }
+
+  .center .plus svg { width: 12px; height: 12px; stroke: var(--green); stroke-width: 3; }
+
+  .center .label { margin-top: 0; }
+
+  /* Alert dot on the bell */
+  .dot { position: absolute; top: 8px; left: calc(50% + 6px); width: 9px; height: 9px; border-radius: 50%; background: #C2410C; border: 2px solid var(--bar); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tab, .puck { transition: color .15s, transform .15s; }
+    .tab:active .puck { transform: scale(.94); }
+  }
+  
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <h1 id="title">Home</h1>
+    <button class="gear" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+</div>
+
+<nav class="nav" aria-label="Main">
+  <button class="tab" data-title="Home" aria-current="page">
+    <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+    <span>Home</span>
+  </button>
+
+  <button class="tab" data-title="Orders">
+    <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    <span>Orders</span>
+  </button>
+
+  <button class="tab center" data-title="Products">
+    <span class="puck">
+      <svg viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7l8-4z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg>
+      <span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    </span>
+    <span class="label">Products</span>
+  </button>
+
+  <button class="tab" data-title="Alerts">
+    <svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+    <span class="dot" aria-hidden="true"></span>
+    <span>Alerts</span>
+  </button>
+
+  <button class="tab" data-title="Sales">
+    <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M14.5 9.5c-.4-.9-1.3-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.100 2-2.500 2c-1.200 0-2.100-.6-2.500-1.500"/><path d="M12 6.500V8M12 16v1.500"/></svg>
+    <span>Sales</span>
+  </button>
+</nav>
+
+<script>
+  // Switches the highlighted tab and the page title. Replace with real routing.
+  const tabs = document.querySelectorAll('.tab');
+  const title = document.getElementById('title');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.removeAttribute('aria-current'); });
+      tab.setAttribute('aria-current', 'page');
+      title.textContent = tab.dataset.title;
+    });
+  });
+</script>
+</body>
+</html>
