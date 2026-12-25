@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fresh.4YU – Akinyi’s Fresh Fish</title>
+<style>
+  :root {
+    --green: #1F6F4A;
+    --green-dark: #14503A;
+    --green-soft: #E3F1E8;
+    --ink: #1A1D1B;
+    --muted: #5B635E;
+    --line: #E2E5E1;
+    --input-line: #C9CEC8;
+    --page: #F6F7F4;
+    --card: #FFFFFF;
+    --warn-bg: #FDEFD9;
+    --warn-ink: #8A4B00;
+    --danger: #9B2C20;
+    --danger-soft: #FCECE9;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font: 15px/1.45 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; border: 0; background: none; }
+  a { color: var(--green); text-decoration: none; }
+  svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .app {
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--page);
+    padding: 16px 18px 112px;
+    position: relative;
+  }
+
+  /* Topbar */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .topbar h1 { font-size: 22px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+  .topbar .sub { font-size: 13px; color: var(--muted); }
+  .count-pill {
+    display: inline-grid; place-items: center;
+    min-width: 24px; height: 24px; padding: 0 7px;
+    border-radius: 99px; background: var(--green-soft); color: var(--green);
+    font-size: 12px; font-weight: 700;
+  }
+  .gear {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--ink);
+  }
+  .gear:hover { background: var(--line); }
+  .gear svg { width: 24px; height: 24px; }
+
+  /* Views */
+  .view { display: none; flex-direction: column; gap: 14px; }
+  .view.active { display: flex; }
+
+  /* Cards & layout */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .small { font-size: 12px; }
+
+  /* Buttons */
+  .btn {
+    min-height: 44px; padding: 0 16px; border-radius: 10px;
+    font-weight: 600; font-size: 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-outline { background: #fff; border: 1px solid var(--green); color: var(--green); }
+  .btn-ghost { background: #fff; border: 1px solid var(--input-line); color: var(--ink); }
+  .btn-danger { background: #fff; border: 1px solid var(--danger); color: var(--danger); }
+  .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+  .btn:disabled { opacity: .65; cursor: default; }
+
+  /* Badges */
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .badge.new { background: var(--warn-bg); color: var(--warn-ink); }
+  .badge.processing { background: #E6F0FA; color: #1D4E89; }
+  .badge.completed, .badge.paid { background: var(--green-soft); color: var(--green); }
+  .badge.cancelled { background: var(--danger-soft); color: var(--danger); }
+
+  /* Store hero card */
+  .store-card {
+    background: var(--green); color: #fff; border-radius: 16px; padding: 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .store-label { font-size: 11px; font-weight: 700; letter-spacing: .8px; opacity: .85; }
+  .store-card h2 { font-size: 20px; }
+  .store-card p { font-size: 13px; opacity: .9; }
+  .store-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(255,255,255,.15); border-radius: 10px; padding: 8px 8px 8px 12px;
+    font-size: 13px;
+  }
+  .store-link button {
+    background: #fff; color: var(--green); padding: 7px 12px;
+    border-radius: 7px; font-size: 12px; font-weight: 600;
+  }
+  .store-wa {
+    border: 1px solid rgba(255,255,255,.7); color: #fff; border-radius: 10px;
+    min-height: 40px; font-size: 13px; font-weight: 600;
+  }
+
+  /* Stats grid */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px;
+  }
+  .stat-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+  .stat-card h3 { font-size: 22px; margin: 8px 0 4px; }
+  .stat-foot { font-size: 12px; color: var(--muted); }
+  .stat-foot strong { color: var(--green); }
+
+  /* Sketch-style notification rows */
+  .notif-row {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 13px 14px; cursor: pointer; text-align: left; width: 100%;
+    transition: border-color .15s, background .15s;
+  }
+  .notif-row.unread { border-color: #9CC7B1; background: #FAFDFB; }
+  .notif-row:hover { border-color: var(--green); }
+  .notif-badge {
+    width: 38px; height: 38px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-weight: 700; font-size: 13px;
+    background: var(--green-soft); color: var(--green);
+  }
+  .notif-badge.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .notif-badge.follow { background: #E6F0FA; color: #1D4E89; }
+  .notif-body { flex: 1; min-width: 0; }
+  .notif-body strong { display: block; font-size: 14px; font-weight: 600; }
+  .notif-body span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .notif-chevron { color: var(--muted); font-size: 18px; flex: none; }
+
+  /* Wallet & lists */
+  .wallet-hero {
+    background: var(--green); color: #fff; border-radius: 16px; padding: 18px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .wallet-hero h2 { font-size: 28px; }
+  .progress-track {
+    width: 100%; height: 9px; border-radius: 99px;
+    background: var(--green-soft); overflow: hidden; margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%; background: var(--green); border-radius: 99px;
+    transition: width .25s ease;
+  }
+  .list-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--line);
+  }
+  .list-item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .list-item.clickable { cursor: pointer; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; flex: none;
+    background: var(--green-soft); color: var(--green);
+    display: grid; place-items: center; font-weight: 700; font-size: 14px;
+  }
+  .item-main { flex: 1; min-width: 0; }
+  .item-main strong { display: block; font-size: 14px; }
+  .item-main span { display: block; font-size: 12px; color: var(--muted); }
+  .item-end { text-align: right; flex: none; }
+  .item-end strong { display: block; font-size: 14px; margin-bottom: 3px; }
+
+  /* Search & Filter pills */
+  .search-input {
+    width: 100%; min-height: 44px; padding: 0 14px;
+    border: 1px solid var(--input-line); border-radius: 10px; background: #fff;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--green); }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  .chip {
+    min-height: 36px; padding: 0 14px; border-radius: 99px; flex: none;
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+    font-size: 13px; font-weight: 500;
+  }
+  .chip.active { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
+
+  /* Product cards */
+  .product-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px; display: flex; gap: 12px; align-items: center;
+  }
+  .product-thumb {
+    width: 60px; height: 60px; border-radius: 10px; background: #E3E8E2; flex: none;
+    display: grid; place-items: center; font-size: 24px;
+  }
+  .product-info { flex: 1; min-width: 0; cursor: pointer; }
+  .product-info strong { display: block; font-size: 15px; }
+  .product-info .price { font-size: 13px; color: var(--muted); }
+  .product-info .stock { font-size: 13px; font-weight: 600; margin-top: 2px; }
+  .product-info .stock.low { color: var(--warn-ink); }
+  .product-info .stock.out { color: var(--danger); }
+  .plus-stock {
+    width: 44px; height: 44px; border-radius: 99px; flex: none;
+    border: 1.5px solid var(--green); background: #fff; color: var(--green);
+    font-size: 22px; font-weight: 600; display: grid; place-items: center;
+  }
+
+  /* Forms & reminders */
+  .field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; }
+  .field input, .field select {
+    min-height: 44px; padding: 0 12px; border: 1px solid var(--input-line);
+    border-radius: 10px; background: #fff; font-weight: 400; font-size: 15px;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--green); }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--green); font-weight: 600; font-size: 14px; padding: 4px 0;
+  }
+  .reminder {
+    display: flex; gap: 12px; align-items: center;
+    background: var(--page); padding: 12px; border-radius: 10px; margin: 10px 0;
+  }
+  .reminder-icon {
+    width: 36px; height: 36px; border-radius: 9px; flex: none;
+    background: var(--warn-bg); color: var(--warn-ink);
+    display: grid; place-items: center; font-size: 17px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 99px;
+    font-size: 13px; font-weight: 500; opacity: 0; pointer-events: none;
+    transition: opacity .2s; z-index: 50; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Bottom navigation */
+  .nav {
+    position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    height: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+    z-index: 20;
+  }
+  .tab {
+    color: var(--muted); height: 68px; padding: 8px 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-size: 12px; position: relative;
+  }
+  .tab svg { width: 25px; height: 25px; }
+  .tab[aria-current="page"] { color: var(--green); font-weight: 600; }
+  .tab:focus-visible, .gear:focus-visible { outline: 3px solid var(--green); outline-offset: -3px; border-radius: 12px; }
+
+  .center { overflow: visible; }
+  .center::before {
+    content: ""; position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    width: 74px; height: 74px; border-radius: 50%;
+    background: var(--card); border-top: 1px solid var(--line);
+  }
+  .center .puck {
+    position: relative; margin-top: -30px;
+    width: 54px; height: 54px; border-radius: 16px;
+    background: var(--green); color: #fff;
+    display: grid; place-items: center;
+    box-shadow: 0 6px 14px rgba(31, 111, 74, .35);
+    transition: transform .15s;
+  }
+  .center .puck svg { width: 26px; height: 26px; stroke: #fff; }
+  .center .plus {
+    position: absolute; top: -4px; right: -6px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; color: var(--green);
+    display: grid; place-items: center; border: 1.5px solid var(--green);
+  }
+  .center .plus svg { width: 12px; height: 12px; stroke: var(--green); stroke-width: 3; }
+  .tab:active .puck { transform: scale(.94); }
+
+  .dot {
+    position: absolute; top: 8px; left: calc(50% + 7px);
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #C2410C; border: 2px solid var(--card);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div>
+      <h1><span id="page-title">Home</span><span class="count-pill" id="header-badge" style="display:none">0</span></h1>
+      <div class="sub" id="page-sub">Akinyi’s Fresh Fish</div>
+    </div>
+    <button class="gear" id="btn-settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <!-- 1. HOME -->
+  <section id="view-home" class="view active">
+    <div class="row">
+      <div>
+        <strong style="font-size:17px">Good morning, Akinyi</strong>
+        <div class="muted">Here’s your business overview for today.</div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="home-add-product">+ Add</button>
+    </div>
+
+    <div class="store-card">
+      <span class="store-label">YOUR ONLINE STORE</span>
+      <h2>Akinyi’s Fresh Fish</h2>
+      <p>Your store is live. Share your link with customers to start receiving orders.</p>
+      <div class="store-link">
+        <span>fresh4yu.co/akinyi-fish</span>
+        <button id="copy-link">Copy link</button>
+      </div>
+      <button class="store-wa" id="share-whatsapp">Share on WhatsApp ↗</button>
+    </div>
+
+    <div class="stats-grid" id="home-stats"></div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:6px">
+        <strong style="font-size:16px">Recent orders</strong>
+        <button class="small" style="color:var(--green);font-weight:600" onclick="navigate('orders')">View all →</button>
+      </div>
+      <div id="home-recent-orders"></div>
+    </div>
+
+    <div class="card">
+      <strong style="font-size:15px">Inventory reminder</strong>
+      <div class="reminder">
+        <div class="reminder-icon">⚠</div>
+        <div>
+          <strong style="font-size:14px" id="low-stock-text">Checking stock...</strong>
+          <div class="muted">Update your stock to avoid missed orders.</div>
+        </div>
+      </div>
+      <button class="small" style="color:var(--green);font-weight:600" onclick="navigate('products')">Manage inventory →</button>
+    </div>
+  </section>
+
+  <!-- 2. ORDERS -->
+  <section id="view-orders" class="view">
+    <div class="stats-grid" id="order-stats"></div>
+    <input type="text" class="search-input" id="order-search" placeholder="Search by customer or order ID...">
+    <div class="chips" id="order-filters">
+      <button class="chip active" data-filter="All">All</button>
+      <button class="chip" data-filter="New">New</button>
+      <button class="chip" data-filter="Processing">Processing</button>
+      <button class="chip" data-filter="Completed">Completed</button>
+      <button class="chip" data-filter="Cancelled">Cancelled</button>
+    </div>
+    <div class="card" id="orders-list"></div>
+  </section>
+
+  <!-- 2b. ORDER DETAIL -->
+  <section id="view-order-detail" class="view">
+    <button class="back-link" onclick="navigate('orders')">‹ Orders</button>
+    <div class="row">
+      <h2 id="od-title" style="font-size:21px">Order #ORD-001</h2>
+      <span class="badge" id="od-status">New</span>
+    </div>
+    <div class="card stack">
+      <strong id="od-customer"></strong>
+      <span class="muted" id="od-phone"></span>
+      <span class="muted" id="od-address"></span>
+    </div>
+    <div class="card stack">
+      <div class="row"><span id="od-item"></span><span id="od-amount"></span></div>
+      <div class="row"><span class="muted">Delivery</span><span id="od-fee"></span></div>
+      <div class="row" style="border-top:1px solid var(--line);padding-top:10px">
+        <strong>Total</strong><strong id="od-total"></strong>
+      </div>
+    </div>
+    <div class="card row">
+      <span style="font-weight:500">M-Pesa payment</span>
+      <button class="btn btn-outline btn-sm" id="od-paid-btn">Mark as paid</button>
+    </div>
+    <button class="btn btn-primary" id="od-confirm-btn">Confirm order</button>
+    <button class="btn btn-ghost" id="od-wa-btn">Chat on WhatsApp</button>
+  </section>
+
+  <!-- 3. PRODUCTS -->
+  <section id="view-products" class="view">
+    <div class="row">
+      <div class="chips" id="product-filters">
+        <button class="chip active" data-cat="All">All</button>
+        <button class="chip" data-cat="Fish">Fish</button>
+        <button class="chip" data-cat="Eggs">Eggs</button>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btn-new-product">+ New</button>
+    </div>
+    <div class="stack" id="products-list"></div>
+  </section>
+
+  <!-- 3b. EDIT / CREATE PRODUCT -->
+  <section id="view-product-edit" class="view">
+    <button class="back-link" onclick="navigate('products')">‹ Products</button>
+    <h2 id="pe-heading" style="font-size:20px">Edit product</h2>
+
+    <div id="pe-live" class="stack" style="gap:14px">
+      <div class="row" style="justify-content:flex-start;gap:12px">
+        <div class="product-thumb" id="pe-emoji" style="width:68px;height:68px;font-size:28px">🐟</div>
+        <div>
+          <strong id="pe-preview-name" style="font-size:16px"></strong>
+          <div class="muted" id="pe-status"></div>
+        </div>
+      </div>
+
+      <label class="field">Name
+        <input type="text" id="pe-name" placeholder="e.g. Tilapia (whole)">
+      </label>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="field">Category
+          <select id="pe-cat">
+            <option value="Fish">Fish</option>
+            <option value="Eggs">Eggs</option>
+          </select>
+        </label>
+        <label class="field">Unit
+          <input type="text" id="pe-unit" placeholder="each / kg / tray">
+        </label>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="field">Price (KES)
+          <input type="number" min="0" id="pe-price">
+        </label>
+        <label class="field">Units in stock
+          <input type="number" min="0" id="pe-qty">
+        </label>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-outline" style="flex:1" id="pe-less">Remove 1</button>
+        <button class="btn btn-outline" style="flex:1" id="pe-more">Add 1</button>
+      </div>
+
+      <button class="btn btn-primary" id="pe-save">Save changes</button>
+      <button class="btn btn-outline" id="pe-toggle-out">Mark out of stock</button>
+
+      <div id="pe-delete-wrap">
+        <button class="btn btn-danger" style="width:100%" id="pe-ask-del">Delete product</button>
+        <div id="pe-confirm-del" class="stack" style="display:none;margin-top:8px">
+          <strong class="small" id="pe-del-prompt">Delete this product?</strong>
+          <button class="btn btn-danger" id="pe-yes-del">Yes, delete</button>
+          <button class="btn btn-outline" id="pe-keep">Keep product</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="pe-deleted" class="card stack" style="display:none">
+      <p>Product deleted.</p>
+      <button class="btn btn-outline" id="pe-undo">Undo</button>
+    </div>
+  </section>
+
+  <!-- 4. NOTIFICATIONS (matches notebook sketch) -->
+  <section id="view-notifications" class="view">
+    <div class="row">
+      <span class="muted">Tap any row to open its page</span>
+      <button class="small" style="color:var(--green);font-weight:600" id="mark-all-read">Mark all read</button>
+    </div>
+    <div class="stack" id="notifications-list"></div>
+  </section>
+
+  <!-- 5. WALLET (customers, payment history, insights, orders & progress) -->
+  <section id="view-wallet" class="view">
+    <div class="wallet-hero">
+      <span class="store-label">AVAILABLE BALANCE (M-PESA)</span>
+      <h2 id="wallet-balance">KES 0</h2>
+      <p style="font-size:13px;opacity:.9" id="wallet-pending-note">KES 0 pending collection</p>
+    </div>
+
+    <div class="card stack">
+      <div class="row">
+        <strong style="font-size:15px">Weekly sales goal</strong>
+        <span class="small" style="color:var(--green);font-weight:600" id="wallet-goal-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="wallet-goal-bar" style="width:0%"></div></div>
+      <div class="row small muted">
+        <span id="wallet-goal-current">KES 0</span>
+        <span>Target: KES 25,000</span>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="wallet-insights"></div>
+
+    <div class="chips" id="wallet-tabs">
+      <button class="chip active" data-wtab="payments">Payment history</button>
+      <button class="chip" data-wtab="customers">Customers</button>
+      <button class="chip" data-wtab="progress">Order progress</button>
+    </div>
+
+    <div class="card" id="wallet-panel"></div>
+  </section>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="nav" aria-label="Main">
+  <button class="tab" data-view="home" aria-current="page">
+    <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+    <span>Home</span>
+  </button>
+
+  <button class="tab" data-view="orders">
+    <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    <span>Orders</span>
+  </button>
+
+  <button class="tab center" data-view="products">
+    <span class="puck">
+      <svg viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7l8-4z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg>
+      <span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    </span>
+    <span>Products</span>
+  </button>
+
+  <button class="tab" data-view="notifications">
+    <svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+    <span class="dot" id="notif-dot" aria-hidden="true"></span>
+    <span>Alerts</span>
+  </button>
+
+  <button class="tab" data-view="wallet">
+    <svg viewBox="0 0 24 24"><path d="M19 7H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2z"/><path d="M16 13h2"/><path d="M17 7V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v2"/></svg>
+    <span>Wallet</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORE_LINK = "https://fresh4yu.co/akinyi-fish";
+  const WEEKLY_GOAL = 25000;
+
+  let orders = [
+    { id: "#ORD-001", customer: "Wanjiku Mwangi", phone: "0712 345 678", address: "Delivery · Kilimani, Rose Apartments", item: "Fresh Tilapia · 2 kg", type: "Delivery", amount: 1200, fee: 100, status: "New", paid: false, ref: "Pending M-Pesa" },
+    { id: "#ORD-002", customer: "Otieno James", phone: "0722 987 654", address: "Collection · Market Stall 4", item: "Red Snapper · 1 kg", type: "Collection", amount: 850, fee: 0, status: "Processing", paid: true, ref: "SLK94M2P1Q" },
+    { id: "#ORD-003", customer: "Faith Achieng", phone: "0701 234 567", address: "Delivery · Westlands", item: "Fresh Tilapia · 3 kg", type: "Delivery", amount: 1800, fee: 150, status: "Completed", paid: true, ref: "SLK81R7T4N" },
+    { id: "#ORD-004", customer: "Brian Kamau", phone: "0798 111 222", address: "Collection · Market Stall 4", item: "Whole Nile Perch · 2 kg", type: "Collection", amount: 1500, fee: 0, status: "Cancelled", paid: false, ref: "Cancelled" }
+  ];
+
+  let products = [
+    { id: 1, name: "Tilapia (whole)", category: "Fish", price: 600, unit: "each", qty: 10, out: false, emoji: "🐟" },
+    { id: 2, name: "Omena", category: "Fish", price: 400, unit: "per kg", qty: 100, out: false, emoji: "🐠" },
+    { id: 3, name: "Eggs (tray)", category: "Eggs", price: 450, unit: "each", qty: 4, out: false, emoji: "🥚" }
+  ];
+
+  let notifications = [
+    { id: "n1", badge: "W", kind: "order", text: "Wanjiku ordered 2 tilapia", meta: "Today · 10:14 AM", targetView: "order-detail", targetId: "#ORD-001", unread: true },
+    { id: "n2", badge: "↓", kind: "warn", text: "Eggs low in stock", meta: "4 trays remaining", targetView: "product-edit", targetId: 3, unread: true },
+    { id: "n3", badge: "BO", kind: "order", text: "Brian ordered 2 trays of eggs", meta: "Yesterday · 4:40 PM", targetView: "order-detail", targetId: "#ORD-004", unread: false },
+    { id: "n4", badge: "↩", kind: "follow", text: "Follow up on James order of omena", meta: "Check collection status", targetView: "order-detail", targetId: "#ORD-002", unread: true }
+  ];
+
+  let customers = [
+    { name: "Wanjiku Mwangi", phone: "0712 345 678", ordersCount: 5, spent: 6400, area: "Kilimani" },
+    { name: "Otieno James", phone: "0722 987 654", ordersCount: 3, spent: 2850, area: "Market Stall 4" },
+    { name: "Faith Achieng", phone: "0701 234 567", ordersCount: 7, spent: 11200, area: "Westlands" },
+    { name: "Brian Kamau", phone: "0798 111 222", ordersCount: 2, spent: 1950, area: "Kilimani" }
+  ];
+
+  let orderFilter = "All";
+  let productFilter = "All";
+  let walletTab = "payments";
+  let activeOrderId = null;
+  let editingProductId = null;
+  let lastDeletedProduct = null;
+
+  const $ = (id) => document.getElementById(id);
+  const kes = (n) => "KES " + Number(n || 0).toLocaleString("en-KE");
+
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function updateUnreadBadge() {
+    const unread = notifications.filter(n => n.unread).length;
+    $("notif-dot").style.display = unread ? "block" : "none";
+    const activeView = document.querySelector(".view.active")?.id;
+    if (activeView === "view-notifications") {
+      $("header-badge").style.display = unread ? "inline-grid" : "none";
+      $("header-badge").textContent = unread;
+    } else {
+      $("header-badge").style.display = "none";
+    }
+  }
+
+  function navigate(view) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    $("view-" + view).classList.add("active");
+
+    const mapNav = { "order-detail": "orders", "product-edit": "products" };
+    const navTarget = mapNav[view] || view;
+    document.querySelectorAll(".tab").forEach(t => {
+      if (t.dataset.view === navTarget) t.setAttribute("aria-current", "page");
+      else t.removeAttribute("aria-current");
+    });
+
+    const titles = {
+      home: ["Home", "Akinyi’s Fresh Fish"],
+      orders: ["Orders", "Manage customer orders"],
+      "order-detail": ["Order Detail", "Customer & payment info"],
+      products: ["Products", "Akinyi’s Fresh Fish"],
+      "product-edit": [editingProductId ? "Edit product" : "New product", "Inventory"],
+      notifications: ["Notifications", "Orders, stock & follow-ups"],
+      wallet: ["Wallet", "Customers, payments & insights"]
+    };
+    const [t, s] = titles[view] || ["Fresh.4YU", ""];
+    $("page-title").textContent = t;
+    $("page-sub").textContent = s;
+
+    if (view === "home") renderHome();
+    if (view === "orders") renderOrders();
+    if (view === "products") renderProducts();
+    if (view === "notifications") renderNotifications();
+    if (view === "wallet") renderWallet();
+    updateUnreadBadge();
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => navigate(tab.dataset.view));
+  });
+
+  // Home actions
+  $("copy-link").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(STORE_LINK); toast("Store link copied!"); }
+    catch { prompt("Copy your store link:", STORE_LINK); }
+  });
+  $("share-whatsapp").addEventListener("click", () => {
+    window.open("https://wa.me/?text=" + encodeURIComponent("Order fresh fish from my store: " + STORE_LINK), "_blank", "noopener");
+  });
+  $("home-add-product").addEventListener("click", () => openProductEditor(null));
+  $("btn-settings").addEventListener("click", () => toast("Store settings coming soon"));
+
+  // HOME
+  function renderHome() {
+    const lowCount = products.filter(p => p.qty <= 5 || p.out).length;
+    const paidSum = orders.filter(o => o.paid).reduce((a, b) => a + b.amount + b.fee, 0);
+    const newCount = orders.filter(o => o.status === "New").length;
+
+    $("home-stats").innerHTML = `
+      <div class="stat-card"><div class="stat-top"><span>Paid sales</span><span>↗</span></div><h3>${kes(paidSum)}</h3><div class="stat-foot"><strong>+12.5%</strong> vs last week</div></div>
+      <div class="stat-card"><div class="stat-top"><span>Total orders</span><span>▤</span></div><h3>${orders.length}</h3><div class="stat-foot"><strong>${newCount} new</strong> awaiting</div></div>
+      <div class="stat-card"><div class="stat-top"><span>Active products</span><span>□</span></div><h3>${products.length}</h3><div class="stat-foot"><strong>${lowCount} low</strong> stock</div></div>
+      <div class="stat-card"><div class="stat-top"><span>Customers</span><span>♙</span></div><h3>${customers.length}</h3><div class="stat-foot"><strong>Repeat</strong> buyers</div></div>
+    `;
+
+    $("low-stock-text").textContent = lowCount === 0
+      ? "All products well stocked"
+      : `${lowCount} product${lowCount > 1 ? "s" : ""} running low or out`;
+
+    $("home-recent-orders").innerHTML = orders.slice(0, 3).map(o => `
+      <div class="list-item clickable" onclick="openOrder('${o.id}')">
+        <div class="avatar">${o.customer.charAt(0)}</div>
+        <div class="item-main"><strong>${o.customer}</strong><span>${o.item}</span></div>
+        <div class="item-end"><strong>${kes(o.amount)}</strong><span class="badge ${o.status.toLowerCase()}">${o.status}</span></div>
+      </div>
+    `).join("");
+  }
+
+  // ORDERS
+  function renderOrders() {
+    const counts = { All: orders.length, New: 0, Processing: 0, Completed: 0, Cancelled: 0 };
+    orders.forEach(o => counts[o.status] = (counts[o.status] || 0) + 1);
+
+    $("order-stats").innerHTML = `
+      <div class="stat-card"><div class="stat-top"><span>New</span><span>✳</span></div><h3>${counts.New}</h3></div>
+      <div class="stat-card"><div class="stat-top"><span>Processing</span><span>↻</span></div><h3>${counts.Processing}</h3></div>
+    `;
+
+    const term = $("order-search").value.trim().toLowerCase();
+    const filtered = orders.filter(o =>
+      (orderFilter === "All" || o.status === orderFilter) &&
+      (o.customer.toLowerCase().includes(term) || o.id.toLowerCase().includes(term))
+    );
+
+    $("orders-list").innerHTML = filtered.length ? filtered.map(o => `
+      <div class="list-item clickable" onclick="openOrder('${o.id}')">
+        <div class="avatar">${o.customer.charAt(0)}</div>
+        <div class="item-main"><strong>${o.customer} · ${o.id}</strong><span>${o.item}</span></div>
+        <div class="item-end"><strong>${kes(o.amount)}</strong><span class="badge ${o.status.toLowerCase()}">${o.status}</span></div>
+      </div>
+    `).join("") : `<div class="muted" style="text-align:center;padding:24px 0">No orders found.</div>`;
+  }
+
+  $("order-search").addEventListener("input", renderOrders);
+  document.querySelectorAll("#order-filters .chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      orderFilter = btn.dataset.filter;
+      document.querySelectorAll("#order-filters .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderOrders();
+    });
+  });
+
+  // ORDER DETAIL
+  function openOrder(id) {
+    activeOrderId = id;
+    const o = orders.find(x => x.id === id);
+    if (!o) return;
+    $("od-title").textContent = "Order " + o.id;
+    const badge = $("od-status");
+    badge.textContent = o.status;
+    badge.className = "badge " + o.status.toLowerCase();
+
+    $("od-customer").textContent = o.customer;
+    $("od-phone").textContent = o.phone;
+    $("od-address").textContent = o.address;
+    $("od-item").textContent = o.item;
+    $("od-amount").textContent = kes(o.amount);
+    $("od-fee").textContent = o.fee ? kes(o.fee) : "Free / Collection";
+    $("od-total").textContent = kes(o.amount + o.fee);
+
+    const paidBtn = $("od-paid-btn");
+    paidBtn.textContent = o.paid ? "Paid ✓" : "Mark as paid";
+    paidBtn.disabled = o.paid;
+
+    $("od-confirm-btn").style.display = o.status === "New" ? "inline-flex" : "none";
+    navigate("order-detail");
+  }
+
+  $("od-paid-btn").addEventListener("click", () => {
+    const o = orders.find(x => x.id === activeOrderId);
+    if (o) {
+      o.paid = true;
+      o.ref = "MPESA" + Math.floor(100000 + Math.random() * 900000);
+      toast("Marked as paid");
+      openOrder(o.id);
+    }
+  });
+  $("od-confirm-btn").addEventListener("click", () => {
+    const o = orders.find(x => x.id === activeOrderId);
+    if (o) { o.status = "Processing"; toast("Order confirmed"); openOrder(o.id); }
+  });
+  $("od-wa-btn").addEventListener("click", () => {
+    const o = orders.find(x => x.id === activeOrderId);
+    if (!o) return;
+    const phone = "254" + o.phone.replace(/\s+/g, "").replace(/^0/, "");
+    window.open("https://wa.me/" + phone, "_blank", "noopener");
+  });
+
+  // PRODUCTS
+  function renderProducts() {
+    const list = products.filter(p => productFilter === "All" || p.category === productFilter);
+    $("products-list").innerHTML = list.length ? list.map(p => {
+      const stockClass = (p.out || p.qty <= 0) ? "out" : (p.qty <= 5 ? "low" : "");
+      const stockText = (p.out || p.qty <= 0) ? "Out of stock" : `${p.qty} units`;
+      return `
+        <div class="product-card">
+          <div class="product-thumb">${p.emoji}</div>
+          <div class="product-info" onclick="openProductEditor(${p.id})">
+            <strong>${p.name}</strong>
+            <div class="price">${kes(p.price)} ${p.unit}</div>
+            <div class="stock ${stockClass}">${stockText}</div>
+          </div>
+          <button class="plus-stock" aria-label="Add stock: ${p.name}" onclick="quickAddStock(${p.id})">+</button>
+        </div>
+      `;
+    }).join("") : `<div class="card muted" style="text-align:center">No products in this category.</div>`;
+  }
+
+  function quickAddStock(id) {
+    const p = products.find(x => x.id === id);
+    if (p) { p.qty += 1; p.out = false; renderProducts(); toast(`+1 ${p.name} (${p.qty} in stock)`); }
+  }
+
+  document.querySelectorAll("#product-filters .chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      productFilter = btn.dataset.cat;
+      document.querySelectorAll("#product-filters .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderProducts();
+    });
+  });
+
+  $("btn-new-product").addEventListener("click", () => openProductEditor(null));
+
+  function openProductEditor(id) {
+    editingProductId = id;
+    lastDeletedProduct = null;
+    $("pe-live").style.display = "flex";
+    $("pe-deleted").style.display = "none";
+    $("pe-confirm-del").style.display = "none";
+    $("pe-ask-del").style.display = id ? "inline-flex" : "none";
+    $("pe-toggle-out").style.display = id ? "inline-flex" : "none";
+
+    const p = id ? products.find(x => x.id === id) : { name: "", category: "Fish", price: 500, unit: "each", qty: 10, out: false, emoji: "🐟" };
+    if (!p) { toast("Product no longer exists"); navigate("products"); return; }
+
+    $("pe-heading").textContent = id ? "Edit product" : "New product";
+    $("pe-name").value = p.name;
+    $("pe-cat").value = p.category;
+    $("pe-unit").value = p.unit;
+    $("pe-price").value = p.price;
+    $("pe-qty").value = p.qty;
+    $("pe-emoji").textContent = p.emoji;
+    $("pe-toggle-out").dataset.out = p.out ? "1" : "0";
+    $("pe-toggle-out").textContent = p.out ? "Mark back in stock" : "Mark out of stock";
+    updateEditorStatus();
+    navigate("product-edit");
+  }
+
+  function updateEditorStatus(note = "") {
+    const qty = Number($("pe-qty").value) || 0;
+    const out = $("pe-toggle-out").dataset.out === "1" || qty <= 0;
+    $("pe-preview-name").textContent = $("pe-name").value || "Product name";
+    $("pe-emoji").textContent = $("pe-cat").value === "Eggs" ? "🥚" : "🐟";
+    $("pe-status").textContent = (out ? "Out of stock" : qty + " in stock") + (note ? " · " + note : "");
+  }
+
+  ["pe-name", "pe-cat", "pe-price", "pe-qty"].forEach(id => {
+    $(id).addEventListener("input", () => updateEditorStatus("Not saved yet"));
+  });
+  $("pe-less").addEventListener("click", () => {
+    $("pe-qty").value = Math.max(0, (Number($("pe-qty").value) || 0) - 1);
+    updateEditorStatus("Not saved yet");
+  });
+  $("pe-more").addEventListener("click", () => {
+    $("pe-qty").value = (Number($("pe-qty").value) || 0) + 1;
+    updateEditorStatus("Not saved yet");
+  });
+  $("pe-toggle-out").addEventListener("click", () => {
+    const isOut = $("pe-toggle-out").dataset.out === "1";
+    $("pe-toggle-out").dataset.out = isOut ? "0" : "1";
+    $("pe-toggle-out").textContent = isOut ? "Mark out of stock" : "Mark back in stock";
+    updateEditorStatus("Not saved yet");
+  });
+
+  $("pe-save").addEventListener("click", () => {
+    const name = $("pe-name").value.trim();
+    if (!name) { toast("Please enter a product name"); return; }
+    const data = {
+      name,
+      category: $("pe-cat").value,
+      unit: $("pe-unit").value.trim() || "each",
+      price: Number($("pe-price").value) || 0,
+      qty: Number($("pe-qty").value) || 0,
+      out: $("pe-toggle-out").dataset.out === "1",
+      emoji: $("pe-cat").value === "Eggs" ? "🥚" : "🐟"
+    };
+    if (editingProductId) {
+      Object.assign(products.find(x => x.id === editingProductId), data);
+      toast("Changes saved");
+    } else {
+      products.push({ id: Date.now(), ...data });
+      toast("Product added");
+    }
+    navigate("products");
+  });
+
+  $("pe-ask-del").addEventListener("click", () => {
+    $("pe-ask-del").style.display = "none";
+    $("pe-confirm-del").style.display = "flex";
+    $("pe-del-prompt").textContent = `Delete ${$("pe-name").value}? Customers will no longer see it.`;
+  });
+  $("pe-keep").addEventListener("click", () => {
+    $("pe-confirm-del").style.display = "none";
+    $("pe-ask-del").style.display = "inline-flex";
+  });
+  $("pe-yes-del").addEventListener("click", () => {
+    const idx = products.findIndex(x => x.id === editingProductId);
+    if (idx > -1) {
+      lastDeletedProduct = products.splice(idx, 1)[0];
+      $("pe-live").style.display = "none";
+      $("pe-deleted").style.display = "flex";
+    }
+  });
+  $("pe-undo").addEventListener("click", () => {
+    if (lastDeletedProduct) {
+      products.push(lastDeletedProduct);
+      lastDeletedProduct = null;
+      navigate("products");
+      toast("Product restored");
+    }
+  });
+
+  // NOTIFICATIONS
+  function renderNotifications() {
+    $("notifications-list").innerHTML = notifications.map(n => `
+      <button class="notif-row ${n.unread ? "unread" : ""}" onclick="openNotification('${n.id}')">
+        <div class="notif-badge ${n.kind}">${n.badge}</div>
+        <div class="notif-body">
+          <strong>${n.text}</strong>
+          <span>${n.meta}${n.unread ? " · Unread" : ""}</span>
+        </div>
+        <span class="notif-chevron">›</span>
+      </button>
+    `).join("");
+  }
+
+  function openNotification(id) {
+    const n = notifications.find(x => x.id === id);
+    if (!n) return;
+    n.unread = false;
+    updateUnreadBadge();
+    if (n.targetView === "order-detail") openOrder(n.targetId);
+    else if (n.targetView === "product-edit") openProductEditor(n.targetId);
+    else navigate("home");
+  }
+
+  $("mark-all-read").addEventListener("click", () => {
+    notifications.forEach(n => n.unread = false);
+    renderNotifications();
+    updateUnreadBadge();
+    toast("All notifications marked read");
+  });
+
+  // WALLET
+  function renderWallet() {
+    const paidTotal = orders.filter(o => o.paid).reduce((a, b) => a + b.amount + b.fee, 0);
+    const pendingTotal = orders.filter(o => !o.paid && o.status !== "Cancelled").reduce((a, b) => a + b.amount + b.fee, 0);
+    const pct = Math.min(100, Math.round((paidTotal / WEEKLY_GOAL) * 100));
+    const avgOrder = Math.round(paidTotal / Math.max(1, orders.filter(o => o.paid).length));
+
+    $("wallet-balance").textContent = kes(paidTotal);
+    $("wallet-pending-note").textContent = `${kes(pendingTotal)} pending collection`;
+    $("wallet-goal-pct").textContent = pct + "%";
+    $("wallet-goal-bar").style.width = pct + "%";
+    $("wallet-goal-current").textContent = kes(paidTotal);
+
+    $("wallet-insights").innerHTML = `
+      <div class="stat-card"><div class="stat-top"><span>Avg. order</span><span>↗</span></div><h3>${kes(avgOrder)}</h3><div class="stat-foot">Paid orders</div></div>
+      <div class="stat-card"><div class="stat-top"><span>Customers</span><span>♙</span></div><h3>${customers.length}</h3><div class="stat-foot"><strong>100%</strong> active</div></div>
+    `;
+
+    const panel = $("wallet-panel");
+    if (walletTab === "payments") {
+      panel.innerHTML = `<strong style="display:block;margin-bottom:6px">M-Pesa payment history</strong>` + orders.map(o => `
+        <div class="list-item clickable" onclick="openOrder('${o.id}')">
+          <div class="avatar">${o.paid ? "✓" : "…"}</div>
+          <div class="item-main"><strong>${o.customer} · ${o.id}</strong><span>${o.ref}</span></div>
+          <div class="item-end"><strong>${kes(o.amount + o.fee)}</strong><span class="badge ${o.paid ? "paid" : "new"}">${o.paid ? "Paid" : "Pending"}</span></div>
+        </div>
+      `).join("");
+    } else if (walletTab === "customers") {
+      panel.innerHTML = `<strong style="display:block;margin-bottom:6px">Customer list</strong>` + customers.map(c => `
+        <div class="list-item">
+          <div class="avatar">${c.name.charAt(0)}</div>
+          <div class="item-main"><strong>${c.name}</strong><span>${c.phone} · ${c.area}</span></div>
+          <div class="item-end"><strong>${kes(c.spent)}</strong><span class="muted small">${c.ordersCount} orders</span></div>
+        </div>
+      `).join("");
+    } else {
+      const done = orders.filter(o => o.status === "Completed").length;
+      const active = orders.filter(o => o.status === "New" || o.status === "Processing").length;
+      const rate = Math.round((done / Math.max(1, orders.length)) * 100);
+      panel.innerHTML = `
+        <strong style="display:block;margin-bottom:10px">Orders &amp; fulfillment progress</strong>
+        <div class="stack" style="gap:12px">
+          <div><div class="row small"><span>Fulfillment rate</span><strong>${rate}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${rate}%"></div></div></div>
+          <div class="row small"><span class="muted">Active (New / Processing)</span><strong>${active} orders</strong></div>
+          <div class="row small"><span class="muted">Completed</span><strong>${done} orders</strong></div>
+        </div>
+      `;
+    }
+  }
+
+  document.querySelectorAll("#wallet-tabs .chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      walletTab = btn.dataset.wtab;
+      document.querySelectorAll("#wallet-tabs .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderWallet();
+    });
+  });
+
+  // Initial render
+  renderHome();
+  updateUnreadBadge();
+</script>
+</body>
+</html>
